@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>電</title>
+    <meta charset="UTF-8" />
+    <meta name="description" content="" />
+    <meta name="keywords" content="" />
+    <script src="howler.js"></script>
+    <style>
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            width:100vw;
+            height:100vh;
+            background-color: rgb(153, 39, 39);
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        splash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0vh;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            background: url(images/splash.jpg);
+            background-size: 100vw 100vh;
+            background-color: black;
+            opacity: 1.0;
+            z-index: 1010;
+            -webkit-app-region: no-drag;
+        }
+        button {
+            position: absolute;
+            top: 90vh;
+            left: 15vw;
+            width: 8vh;
+            height: 8vh;
+            border-radius: 2vh;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            background: url(images/button.png);
+            background-size: 8vh 8vh;
+            opacity: 0.8;
+            z-index: 1005;
+            -webkit-app-region: no-drag;
+        }
+
+        button:hover {
+            background-size: 8.2vh 8.2vh;
+            opacity: 1.0;
+        }
+
+        button:active {
+            background-size: 8vh 8vh;
+            opacity: 0.2;
+            left: 15vw;
+            top: 90vh;
+        }
+        button3 {
+            position: absolute;
+            top: 90vh;
+            left: 75vw;
+            width: 8vh;
+            height: 8vh;
+            border-radius: 2vh;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            background: url(images/button.png);
+            background-size: 8vh 8vh;
+            opacity: 0.8;
+            z-index: 1005;
+            -webkit-app-region: no-drag;
+        }
+
+        button3:hover {
+            background-size: 8.2vh 8.2vh;
+            opacity: 1.0;
+        }
+
+        button3:active {
+            background-size: 8vh 8vh;
+            opacity: 0.2;
+        }
+    </style>
+</head>
+
+<body>
+    <splash class="btn" enabled></splash>
+    <button class="btn" enabled></button>
+    <button3 class="btn" enabled></button3>
+    <canvas id="canvas" width="100vw" height="100vh"></canvas>
+
+</body>
+
+<script>
+    
+    (function() {
+        var button = document.querySelector('button');
+	    var button3 = document.querySelector('button3');
+        button.onmousedown = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            Action(1);
+        }
+        button3.onmousedown = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            Action(2);
+        }
+        document.onkeyup = MonitorKeyUp;
+	    document.onkeydown = MonitorKeyDown;
+        
+        var keyState1 = 0;
+        var keyState2 = 0;
+        var keyState3 = 0;
+        var keyState4 = 0;
+        function toggleButtons() {
+           var button = document.querySelector('button');
+           var button1 = document.querySelector('button1');
+           button.hidden = !button.hidden;
+           button3.hidden = !button3.hidden;
+        }
+        
+        function MonitorKeyDown(e) { // stop autorepeat of keys with KeyState1-4 flags
+            if (!e) e = window.event;
+            if (e.keyCode == 32 || e.keyCode == 49) {
+                if (keyState1 == 0)
+                    Action(1);
+                keyState1 = 1;
+            } else if (e.keyCode == 50) {
+                if (keyState2 == 0)
+                    Action(2);
+                keyState2 = 1;
+            } else if (e.keyCode == 51 || e.keyCode == 13) {
+                if (keyState3 == 0)
+                    Action(2);
+                keyState3 = 1;
+            } else if (e.keyCode == 52) {
+                if (keyState4 == 0)
+                    Action(1);
+                keyState4 = 1;
+            }
+            else if (e.keyCode == 53) {
+                    toggleButtons();
+                    }
+            return false;
+        }
+
+        function MonitorKeyUp(e) {
+            if (!e) e = window.event;
+            if (e.keyCode == 32 || e.keyCode == 49) {
+                keyState1 = 0;
+            } else if (e.keyCode == 50) {
+                keyState2 = 0;
+            } else if (e.keyCode == 51 || e.keyCode == 13) {
+                keyState3 = 0;
+            } else if (e.keyCode == 52) {
+                keyState4 = 0;
+            }
+            return false;
+        }
+
+        function changeBackground(color) {
+           document.body.style.background = color;
+        }
+        
+        var invert = false;
+        var rotation = 0;
+        function Action(i) {
+            var cvs = document.getElementById('canvas');
+            Howler.volume(1.0);
+            window.setTimeout(function () {
+                Howler.volume(0.001);
+            }, 500); // stop sound after .5s
+            switch (i) {
+                case 1: 
+                    rotation = rotation + 135;
+                    break;
+                case 2: 
+                    invert = !invert;
+                    break;
+            }
+            if (invert) {
+                cvs.style.filter = 'hue-rotate(' + rotation.toString() + 'deg) invert()';
+            }
+            else {
+                cvs.style.filter = 'hue-rotate(' + rotation.toString() + 'deg)';
+            }
+        }
+        window.onload = () => {
+            'use strict';
+            var splash = document.querySelector('splash');
+            splash.onclick = function (e) {
+                if (document.body.requestFullscreen) {
+                    document.body.requestFullscreen();
+                } else if (document.body.msRequestFullscreen) {
+                    document.body.msRequestFullscreen();
+                } else if (document.body.mozRequestFullScreen) {
+                    document.body.mozRequestFullScreen();
+                } else if (document.body.webkitRequestFullscreen) {
+                    document.body.webkitRequestFullscreen();
+                }
+                splash.hidden = true;
+                electricSound();
+            }
+            
+            window.setTimeout(function() {
+                    if (!splash.hidden) {
+                   if (document.body.requestFullscreen) {
+                     document.body.requestFullscreen();
+                   } else if (document.body.msRequestFullscreen) {
+                     document.body.msRequestFullscreen();
+                   } else if (document.body.mozRequestFullScreen) {
+                     document.body.mozRequestFullScreen();
+                   } else if (document.body.webkitRequestFullscreen) {
+                     document.body.webkitRequestFullscreen();
+                   }
+                }
+                    splash.hidden = true;
+                    electricSound();
+                }, 2500); // hide Splash screen after 2 seconds
+        }
+        
+        function rotate(pos, angle) {
+            let cos0 = Math.cos(angle);
+            let sin0 = Math.sin(angle);
+            return [pos[0] * cos0 - pos[1] * sin0, pos[1] * cos0 + pos[0] * sin0];
+        }
+
+        function toPosRate(p0, p1, rate) {
+            return [p0[0] * (1 - rate) + p1[0] * rate, p0[1] * (1 - rate) + p1[1] * rate];
+        }
+
+        function numberCrop(value, min, max) {
+            return Math.max(min, Math.min(max, value));
+        }
+
+        let randomSeedList = [];
+        for (let i = 0; i < 200; i++) {
+            randomSeedList[i] = 1 - 2 * Math.random();
+        }
+
+        function getElectricityAngle(n, limit, diversification, randomSeedList) {
+            let randomSeed = Math.floor(Math.random() * randomSeedList.length);
+            let angleList = [];
+            let a = 0;
+            let angle = 0;
+            for (let i = 0; i < n; i++) {
+                angle = numberCrop(
+                    angle * 0.2 + diversification * randomSeedList[(i + randomSeed) % randomSeedList.length],
+                    -limit,
+                    limit
+                );
+                a += angle;
+                angleList.push(angle);
+            }
+            let m = -a / n;
+            for (let i = 0; i < n; i++) {
+                angleList[i] += m;
+            }
+            return angleList;
+        }
+
+        function adjustmentElectricityAngle(angleList, limit, diversification, randomSeedList) {
+            let randomSeed = Math.floor(Math.random() * randomSeedList.length);
+            let n = angleList.length;
+            let a = 0;
+            let a0;
+            for (let i = n - 1; i >= 0; i--) {
+                a0 =
+                    i - 1 >= 0 ?
+                    angleList[i - 1] :
+                    diversification * randomSeedList[(i + randomSeed + 1) % randomSeedList.length];
+                angleList[i] = numberCrop(
+                    angleList[i] * 0.5 + a0 * 0.5 + diversification * randomSeedList[(i + randomSeed) % randomSeedList.length],
+                    -limit,
+                    limit
+                );
+                a += angleList[i];
+            }
+            let m = -a / n;
+            for (let i = 0; i < n; i++) {
+                angleList[i] += m;
+            }
+        }
+        let electricityFun = {
+            create(n) {
+                let data = [];
+                for (let i = 0; i <= n; i++) {
+                    data[i] = [0, 0];
+                }
+                return data;
+            },
+            deform(data, angleList, m) {
+                if (m !== 0) {
+                    let n = data.length - 1;
+                    let temp_data = [];
+
+                    for (let i = 0; i <= n; i++) {
+                        temp_data[i] = [0, 0];
+                    }
+
+                    let a0 = 0;
+                    let pp0 = [0, 0];
+                    let a1 = 0;
+                    let pp1 = [0, 0];
+                    for (let i = 0; i <= n; i++) {
+                        if (i - 1 >= 0) {
+                            a0 += angleList[i - 1];
+                            pp0[0] += m * Math.cos(a0) - m;
+                            pp0[1] += m * Math.sin(a0);
+                        }
+                        temp_data[i][0] += pp0[0] * (1 - i / n);
+                        temp_data[i][1] += pp0[1] * (1 - i / n);
+
+                        if (n - i + 1 < n) {
+                            a1 -= angleList[n - i + 1];
+                            pp1[0] -= m * Math.cos(a1) - m;
+                            pp1[1] -= m * Math.sin(a1);
+                        }
+                        temp_data[n - i][0] += pp1[0] * (1 - i / n);
+                        temp_data[n - i][1] += pp1[1] * (1 - i / n);
+                    }
+
+                    for (let i = 0; i <= n; i++) {
+                        data[i][0] += temp_data[i][0];
+                        data[i][1] += temp_data[i][1];
+                    }
+                }
+                return data;
+            },
+            wave(data, angleList, h) {
+                if (h !== 0) {
+                    let n = data.length - 1;
+                    let y0 = 0;
+                    let y1 = 0;
+                    let yList = [];
+
+                    for (let i = 0; i <= n; i++) {
+                        yList[i] = 0;
+                    }
+
+                    for (let i = 0; i <= n; i++) {
+                        if (i - 1 >= 0) {
+                            y0 = y0 + Math.sin(angleList[i - 1] * 0.2) / Math.cos(angleList[i - 1]);
+                        }
+                        yList[i] += y0 * (1 - i / n);
+
+                        if (n - i + 1 < n) {
+                            y1 = y1 - Math.sin(angleList[n - i + 1] * 0.2) / Math.cos(angleList[n - i + 1]);
+                        }
+                        yList[n - i] += y1 * (1 - i / n);
+                    }
+
+                    for (let i = 0; i <= n; i++) {
+                        data[i][1] += Math.sin((i / n) * Math.PI) * h * yList[i];
+                    }
+                }
+                return data;
+            },
+            limit(data, limit) {
+                let n = data.length - 1;
+                let max = -Infinity;
+                let min = Infinity;
+                for (let i = 0; i <= n; i++) {
+                    if (data[i][1] > max) {
+                        max = data[i][1];
+                    } else if (data[i][1] < min) {
+                        min = data[i][1];
+                    }
+                }
+                let h = max - min;
+                if (h > limit) {
+                    for (let i = 0; i <= n; i++) {
+                        data[i][1] *= limit / h;
+                    }
+                }
+                return data;
+            },
+            setPosToLine(data, p0, p1) {
+                let posList = [];
+                let angle = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+                for (let i = 0, len = data.length; i < len; i++) {
+                    posList[i] = rotate(data[i], angle);
+                    let pp = toPosRate(p0, p1, i / (len - 1));
+                    posList[i][0] += pp[0];
+                    posList[i][1] += pp[1];
+                }
+                return posList;
+            },
+            setPosToQuadraticCurveTo(data, p0, p1, p2) {
+                let posList = [];
+                for (let i = 0, len = data.length; i < len; i++) {
+                    let pp = getQuadraticCurveTo(p0, p1, p2, i / (len - 1));
+                    let pp0 = getQuadraticCurveToTangent(p0, p1, p2, i / (len - 1));
+                    let angle = Math.atan2(pp0[1], pp0[0]);
+                    let pp1 = rotate(data[i], angle);
+                    posList[i] = [pp[0] + pp1[0], pp[1] + pp1[1]];
+                }
+                return posList;
+            },
+        };
+
+        function getElectricityData(angleList, deform, wave, limit) {
+            let electricityData = electricityFun.create(angleList.length);
+            electricityFun.deform(electricityData, angleList, deform);
+            electricityFun.wave(electricityData, angleList, wave);
+            electricityFun.limit(electricityData, limit);
+
+            return electricityData;
+        }
+
+        function getElectricity(p0, p1, angleList, deform, wave, limit) {
+            let electricityData = getElectricityData(angleList, deform, wave, limit);
+            let posList = electricityFun.setPosToLine(electricityData, p0, p1);
+
+            return posList;
+        }
+
+        function drawElectricity(list, lineWidth, x, y) {
+            x = x || 0;
+            y = y || 0;
+            ctx.lineWidth = lineWidth * 5;
+            ctx.beginPath();
+            list.forEach(function(el, i) {
+                if (i === 0) {
+                    ctx.moveTo(el[0] + x, el[1] + y);
+                } else {
+                    ctx.lineTo(el[0] + x, el[1] + y);
+                }
+            });
+            ctx.stroke();
+        }
+
+        function getRad(pos0, pos1) {
+            return Math.atan2(pos1[1] - pos0[1], pos1[0] - pos0[0]);
+        }
+
+        function cross(pos0, pos1, pos2) {
+            return (pos0[0] - pos1[0]) * (pos2[1] - pos1[1]) - (pos2[0] - pos1[0]) * (pos0[1] - pos1[1]);
+        }
+
+        function pushVector(pos, vector) {
+            return [pos[0] + vector[0], pos[1] + vector[1]];
+        }
+
+        function getDistance(pos0, pos1) {
+            return getVectorLength(getVector(pos0, pos1));
+        }
+
+        function getVector(pos0, pos1) {
+            return [pos1[0] - pos0[0], pos1[1] - pos0[1]];
+        }
+
+        function getVectorLength(vector) {
+            return Math.sqrt(vector[0] * vector[0] + vector[1] * vector[1]);
+        }
+
+        function setShadow(offsetX, offsetY, blur, color) {
+            ctx.shadowColor = color;
+            ctx.shadowBlur = blur;
+            ctx.shadowOffsetX = offsetX;
+            ctx.shadowOffsetY = offsetY;
+        }
+
+        function clearShadow() {
+            setShadow(0, 0, 0, "rgba(0, 0, 0, 0)");
+        }
+
+        function getQuadraticCurveTo(p0, p1, p2, t) {
+            let x = p0[0] * (1 - t) * (1 - t) + 2 * p1[0] * (1 - t) * t + p2[0] * t * t;
+            let y = p0[1] * (1 - t) * (1 - t) + 2 * p1[1] * (1 - t) * t + p2[1] * t * t;
+            return [x, y];
+        }
+
+        function getQuadraticCurveToTangent(p0, p1, p2, t) {
+            let x = 2 * t * (p0[0] - p1[0] * 2 + p2[0]) + 2 * (-p0[0] + p1[0]);
+            let y = 2 * t * (p0[1] - p1[1] * 2 + p2[1]) + 2 * (-p0[1] + p1[1]);
+            return [x, y];
+        }
+
+        function getTextData(s, font) {
+            if (s.length <= 0) return;
+            let pool = document.createElement("canvas");
+            let buffer = pool.getContext("2d");
+            buffer.font = font;
+            let measureText = buffer.measureText(s);
+            let tw = measureText.width;
+            let th = measureText.actualBoundingBoxAscent + measureText.actualBoundingBoxDescent;
+            pool.width = tw;
+            pool.height = th + cHeight * 0.5 + 2;
+            buffer.font = font;
+            buffer.fillStyle = "#ffffff";
+            buffer.fillText(s, 0, th); // First text at 0.25
+            buffer.fillText(s, 0, th + cHeight * 0.5); // Second text at 0.75
+            let imageData = buffer.getImageData(0, 0, pool.width, pool.height);
+            let data = imageData.data;
+
+            function getIndex(imageData, x, y) {
+                return (x + y * imageData.width) * 4;
+            }
+            let dir = [
+                [0, -1],
+                [1, 0],
+                [0, 1],
+                [-1, 0],
+            ];
+            let posList = [];
+            let temp = ctx.createImageData(imageData.width, imageData.height);
+            for (let j = 0; j < imageData.height; j++) {
+                for (let i = 0; i < imageData.width; i++) {
+                    let index = getIndex(imageData, i, j);
+                    if (data[index + 3] > 127) {
+                        let bool = dir.some((el) => {
+                            if (i + el[0] < 0 || i + el[0] >= imageData.width || j + el[1] < 0 || j + el[1] >= imageData.height) {
+                                return true;
+                            }
+                            return data[getIndex(imageData, i + el[0], j + el[1]) + 3] <= 127;
+                        });
+                        if (bool) {
+                            temp.data[index + 0] = 255;
+                            temp.data[index + 1] = 255;
+                            temp.data[index + 2] = 255;
+                            temp.data[index + 3] = 255;
+                            posList.push([i, j]);
+                        }
+                    }
+                }
+            }
+
+            let spliceList = [];
+            let tempPos;
+            for (let i = 0; i < posList.length - 1; i++) {
+                let index = -1;
+                for (let j = i + 1; j < posList.length; j++) {
+                    let x = Math.abs(posList[i][0] - posList[j][0]);
+                    let y = Math.abs(posList[i][1] - posList[j][1]);
+                    if (x <= 1 && y <= 1) {
+                        index = j;
+                        if (x * y === 0) {
+                            break;
+                        }
+                    }
+                }
+                if (index >= 0) {
+                    tempPos = posList[index];
+                    posList[index] = posList[i + 1];
+                    posList[i + 1] = tempPos;
+                } else {
+                    spliceList.push(i + 1);
+                }
+            }
+            spliceList.push(posList.length);
+
+            let posListG = [];
+            let index = 0;
+            for (let i = 0; i < spliceList.length; i++) {
+                posListG.push(posList.slice(index, spliceList[i]));
+                index = spliceList[i];
+            }
+
+            /*buffer.putImageData(temp, 0, 0);
+            buffer.fillStyle = "#ff0000";
+            let base64 = pool.toDataURL();
+            let image = new Image();
+            image.src = base64;*/
+
+            return {
+                width: imageData.width,
+                height: imageData.height,
+                posList,
+                posListG
+            };
+        }
+
+        function getNearestDistance(pos, posList) {
+            let data = {
+                i: -1,
+                j: -1,
+                r: Infinity
+            };
+            for (let i = 0; i < text_posListG.length; i++) {
+                let posList = text_posListG[i];
+                for (let j = 0; j < posList.length; j++) {
+                    let r = getDistance(posList[j], pos);
+                    if (r < data.r) {
+                        data.i = i;
+                        data.j = j;
+                        data.r = r;
+                    }
+                }
+            }
+            return data;
+        }
+
+        var sound;
+        var sound1;
+        function electricSound() {
+            var s = "electric.mp3";
+            var s1 = "electric1.mp3";
+            sound = new Howl({
+                src: [s],
+                loop: true,
+                volume: 1.0,
+            });
+            sound1 = new Howl({
+                src: [s1],
+                loop: true,
+                volume: 0.05,
+            });
+            sound1.play();
+        }
+        
+        function drawLight(pp, rr) {
+            let gradient = ctx.createRadialGradient(pp[0], pp[1], 2, pp[0], pp[1], rr);
+            gradient.addColorStop(0, "hsla(0,100%,100%,0.5)");
+            gradient.addColorStop(0.3, "hsla(90,100%,75%,0.3)");
+            gradient.addColorStop(1, "hsla(180,100%,50%,0)");
+            clearShadow();
+            ctx.beginPath();
+            ctx.fillStyle = gradient;
+            ctx.arc(pp[0], pp[1], rr, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        var canvas, ctx, cWidth, cHeight;
+        canvas = document.getElementById("canvas");
+        canvas.width = window.innerWidth;
+        canvas.height=window.innerHeight;
+        ctx = canvas.getContext("2d");
+        cWidth = canvas.width;
+        cHeight = canvas.height;
+
+        let mPos = [400, 400];
+
+        window.addEventListener("resize", function(el) {
+        canvas.width = window.innerWidth;
+        canvas.height=window.innerHeight;
+        cWidth = canvas.width;
+        cHeight = canvas.height;
+        textFont = "bold " + (cHeight/4).toString() + "px 'Comic Sans MS', 'Arial Rounded MT Bold', Arial, sans-serif";
+        textData = getTextData(text, textFont);
+        text_posListG = textData.posListG;
+        textPos = [cWidth * 0.5 - textData.width * 0.5, cHeight * 0.5 - textData.height * 0.5];
+        });
+        
+        var mouseDown = false;
+        
+        // Helper function to get position from touch or mouse event
+        function getEventPosition(event) {
+            if (event.touches && event.touches.length > 0) {
+                // Touch event
+                var rect = canvas.getBoundingClientRect();
+                return {
+                    x: event.touches[0].clientX - rect.left,
+                    y: event.touches[0].clientY - rect.top
+                };
+            } else {
+                // Mouse event
+                return {
+                    x: event.offsetX,
+                    y: event.offsetY
+                };
+            }
+        }
+        
+        // Mouse events
+        window.addEventListener("mousedown", function(el) {
+            mPos[0] = el.offsetX;
+            mPos[1] = el.offsetY;
+            mouseDown = true;
+            if (sound) {
+                sound.play();
+                sound.volume(1.0);
+            }
+        });
+        window.addEventListener("mouseup", function(el) {
+            mPos[0] = el.offsetX;
+            mPos[1] = el.offsetY;
+            mouseDown = false;
+            if (sound) {
+                sound.stop();
+            }
+        });
+        window.addEventListener("mousemove", function(el) {
+            mPos[0] = el.offsetX;
+            mPos[1] = el.offsetY;
+        });
+        
+        // Touch events
+        canvas.addEventListener("touchstart", function(el) {
+            el.preventDefault();
+            var pos = getEventPosition(el);
+            mPos[0] = pos.x;
+            mPos[1] = pos.y;
+            mouseDown = true;
+            if (sound) {
+                sound.play();
+                sound.volume(1.0);
+            }
+        }, { passive: false });
+        
+        canvas.addEventListener("touchend", function(el) {
+            el.preventDefault();
+            mouseDown = false;
+            if (sound) {
+                sound.stop();
+            }
+        }, { passive: false });
+        
+        canvas.addEventListener("touchmove", function(el) {
+            el.preventDefault();
+            var pos = getEventPosition(el);
+            mPos[0] = pos.x;
+            mPos[1] = pos.y;
+        }, { passive: false });
+        
+        canvas.addEventListener("touchcancel", function(el) {
+            el.preventDefault();
+            mouseDown = false;
+            if (sound) {
+                sound.stop();
+            }
+        }, { passive: false });
+        
+        // Prevent context menu on long press
+        window.addEventListener("contextmenu", function(e) {
+            e.preventDefault();
+            return false;
+        });
+        
+        document.addEventListener("contextmenu", function(e) {
+            e.preventDefault();
+            return false;
+        });
+        
+        canvas.addEventListener("contextmenu", function(e) {
+            e.preventDefault();
+            return false;
+        });
+        
+        let text = "+-+-+";
+        var textFont = "bold " + (cHeight/4).toString() + "px Courier New";
+        var textData = getTextData(text, textFont);
+        var textPos = [cWidth * 0.5 - textData.width * 0.5, cHeight * 0.5 - textData.height * 0.5];
+
+        let text_posListG = textData.posListG;
+
+        let text_data = [];
+
+        for (let i = 0; i < 10; i++) {
+            text_data.push({
+                id: -1,
+                angleList: [],
+                indexPos: [],
+                transform: [],
+                reset: true
+            });
+        }
+
+        let main_angleList = getElectricityAngle(50, 0.15, 0.05, randomSeedList);
+        let main_transform = 0;
+
+        let sub_data = [];
+        for (let i = 0; i < 2; i++) {
+            sub_data.push({
+                angleList: [],
+                indexPos: [],
+                transform: [],
+                reset: true
+            });
+        }
+
+        function update() {
+            ctx.clearRect(0, 0, cWidth, cHeight);
+            clearShadow();
+            ctx.fillStyle = "#000040"; // background colour
+            ctx.fillRect(0, 0, cWidth, cHeight);
+
+            //            setShadow(0, 0, 2 * 2, "#00ffff");
+            //ctx.drawImage(text.image, 50, 200);
+
+            let temp_mPos = getVector(textPos, mPos);
+            ctx.save();
+            ctx.translate(textPos[0], textPos[1]);
+            ctx.globalCompositeOperation = "lighter";
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+
+            let indexData = getNearestDistance(temp_mPos, text_posListG);
+            let dischargeRange = 400;
+            let discharge = indexData.r < dischargeRange;
+
+            for (let i = 0; i < (discharge ? text_data.length : 3); i++) {
+                let id = text_data[i].id;
+                let angleList = text_data[i].angleList;
+                let indexPos = text_data[i].indexPos;
+                let transform = text_data[i].transform;
+
+                if (text_data[i].reset || Math.random() > (discharge ? 0.7 : 0.9)) {
+                    id = Math.floor(Math.random() * text_posListG.length);
+                    text_data[i].id = id;
+                    text_data[i].angleList = getElectricityAngle(20, 0.3, 0.1, randomSeedList);
+                    let startIndex = Math.floor(Math.random() * text_posListG[id].length);
+                    indexPos[0] = startIndex;
+                    indexPos[1] =
+                        startIndex +
+                        Math.floor(
+                            Math.random() * Math.min(text_posListG[id].length - startIndex, text_posListG[id].length * 0.2)
+                        );
+                    transform[0] = 0;
+                    transform[1] = 0;
+                }
+
+                let posList = text_posListG[id];
+
+                let startPos = posList[Math.floor(indexPos[0] + transform[0] + posList.length) % posList.length];
+                let endPos = posList[Math.floor(indexPos[1] + transform[1] + posList.length) % posList.length];
+                let r = getDistance(startPos, endPos);
+
+                if (r > 10 && r < 60) {
+                    text_data[i].reset = false;
+                    transform[0] = numberCrop(transform[0] + 2 * (1 - Math.random() * 2), -5, 5);
+                    transform[1] = numberCrop(transform[1] + 2 * (1 - Math.random() * 2), -5, 5);
+                    adjustmentElectricityAngle(angleList, 0.3, 0.1, randomSeedList);
+                    let m = getDistance(startPos, endPos) / angleList.length;
+                    let rand = 1 + Math.random();
+                    let posList2 = getElectricity(startPos, endPos, angleList, m, 40 * m, 40);
+                    setShadow(0, 0, rand * 2, "#00ffff");
+                    ctx.strokeStyle = "#ffffff";
+                    drawElectricity(posList2, rand);
+
+                    clearShadow();
+                    drawLight(startPos, 3 * rand);
+                    drawLight(endPos, 3 * rand);
+                } else {
+                    text_data[i].reset = true;
+                }
+            }
+
+            /*let posList = textData.posList;
+
+            setShadow(0, 0, 2 * 2, "#00ffff");
+            ctx.strokeStyle = "#ffffff";
+            for (let i = 0; i < 2; i++) {
+              let index0 = Math.floor(Math.random() * posList.length);
+              let len0 = Math.floor(Math.random() * Math.min(posList.length - index0, posList.length * 0.5));
+              let angleList = getElectricityAngle(20, 0.3, 0.1, randomSeedList);
+              let m = getDistance(posList[index0], posList[index0 + len0]) / angleList.length;
+              let r = getDistance(posList[index0], posList[index0 + len0]);
+              if (r < 100) {
+                let posList0 = getElectricity(posList[index0], posList[index0 + len0], angleList, m, 40 * m, 40);
+                drawElectricity(posList0, 2);
+              }
+            }*/
+
+            setShadow(0, 0, 2 * 5, "#00ffff");
+            ctx.font = textFont;
+            let measureText = ctx.measureText(text);
+            let th = measureText.actualBoundingBoxAscent + measureText.actualBoundingBoxDescent;
+            ctx.fillStyle = "#Efffff";
+            ctx.fillText(text, 0, th);
+            ctx.fillText(text, 0, th + cHeight * 0.5); // Second text at 0.75 screen height
+            if (indexData.r < dischargeRange) {
+                if (Math.random() > 0.9) {
+                    main_angleList = getElectricityAngle(100, 0.15, 0.05, randomSeedList);
+                }
+                main_transform += 2 * (1 - Math.random() * 2);
+                main_transform = numberCrop(main_transform, -5, 5);
+                let text_posList = text_posListG[indexData.i];
+                let pp = text_posList[Math.floor(indexData.j + main_transform + text_posList.length) % text_posList.length];
+                adjustmentElectricityAngle(main_angleList, 0.15, 0.05, randomSeedList);
+
+                let m = indexData.r / main_angleList.length;
+                let electricityData = getElectricityData(main_angleList, m, 40 * m, 40);
+                let posList = electricityFun.setPosToLine(electricityData, temp_mPos, pp);
+
+                let main_rate = 0.25 + 0.75 * (1 - indexData.r / dischargeRange);
+
+                setShadow(0, 0, 3 * main_rate * 5, "#00ffff");
+                ctx.strokeStyle = "#ffffff";
+                if (mouseDown) {
+                drawElectricity(posList, 3 * main_rate); // PB to finger
+                
+                for (l = 0; l < posList.length; l++) {
+                    posList[l][1] = 500 - posList[l][1] + 2 * (1 - Math.random() * 2);
+                }
+//                drawElectricity(posList, 3 * main_rate); // PB to finger
+
+                clearShadow();
+                drawLight(pp, 10 * main_rate + Math.random() * 10);
+
+                for (let i = 0; i < sub_data.length; i++) {
+                    let angleList = sub_data[i].angleList;
+                    let indexPos = sub_data[i].indexPos;
+                    let transform = sub_data[i].transform;
+
+                    if (sub_data[i].reset || Math.random() > 0.9) {
+                        sub_data[i].angleList = getElectricityAngle(20, 0.3, 0.1, randomSeedList);
+                        indexPos[0] = Math.floor(Math.random() * posList.length);
+                        indexPos[1] = 40 * (1 - 2 * Math.random());
+                        transform[0] = 0;
+                        transform[1] = 0;
+                    }
+
+                    transform[0] += 2 * (1 - Math.random() * 2);
+                    transform[0] = numberCrop(transform[0], -5, 5);
+
+                    transform[1] += 2 * (1 - Math.random() * 2);
+                    transform[1] = numberCrop(transform[1], -5, 5);
+
+                    let pp0 = posList[Math.floor(indexPos[0] + transform[0] + posList.length) % posList.length];
+                    let text_posList = text_posListG[indexData.i];
+                    let pp1 =
+                        text_posList[
+                            Math.floor(indexData.j + indexPos[1] + transform[1] + text_posList.length) % text_posList.length
+                        ];
+                    let r = getDistance(pp0, pp1);
+                    if (r < 50) {
+                        adjustmentElectricityAngle(angleList, 0.3, 0.1, randomSeedList);
+                        let rate = (0.25 + 0.75 * (1 - r / 50)) * main_rate;
+                        sub_data[i].reset = false;
+                        let m = r / angleList.length;
+                        let posList0 = getElectricity(pp0, pp1, angleList, m, 40 * m, 40);
+                        setShadow(0, 0, 3 * rate * 5, "#00ffff");
+                        ctx.strokeStyle = "#ffffff";
+                        drawElectricity(posList0, 3 * rate);
+
+                        drawLight(pp1, 10 * rate + Math.random() * 10);
+                    } else {
+                        sub_data[i].reset = true;
+                    }
+                }
+                    
+            }
+            }
+            ctx.restore();
+        }
+        update();
+        let oldTime = Date.now();
+        let count = 0;
+        let animate = function() {
+            requestAnimationFrame(animate);
+            let nowTime = Date.now();
+            let delta = (nowTime - oldTime) / 1000;
+            oldTime = nowTime;
+
+            count += delta;
+            if (count >= 0.02) {
+                count %= 0.02;
+                update();
+            }
+        };
+        animate();
+    })();
+</script></html>
